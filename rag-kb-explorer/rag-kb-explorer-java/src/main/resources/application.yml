@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: rag-kb-explorer
+  ai:
+    azure:
+      openai:
+        endpoint: ${AZURE_OPENAI_ENDPOINT}
+        api-key: ${AZURE_OPENAI_API_KEY}
+        deployment-name: ${AZURE_OPENAI_DEPLOYMENT}
+        embedding-deployment-name: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-ada-002}
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ragdb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    initialization-mode: always
+    sql-script-encoding: UTF-8
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  
+  # Jackson JSON formatting (pretty print)
+  jackson:
+    serialization:
+      indent-output: true
+    write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# RAG Configuration
+rag:
+  chunking:
+    chunk-size: 1000
+    chunk-overlap: 200
+    strategy: fixed
+  
+  retrieval:
+    top-k: 5
+  
+  vectorstore:
+    type: pgvector # Options: pgvector, qdrant
+
+# Qdrant Configuration (for LangChain4j)
+qdrant:
+  host: localhost
+  port: 6333
+  collection-name: rag-documents
+
+langchain4j:
+  use-azure-embeddings: true
+
+langsmith:
+  enabled: ${LANGSMITH_ENABLED:true}
+  api-key: ${LANGSMITH_API_KEY}
+  project: ${LANGSMITH_PROJECT:rag-kb-explorer}
+
+# Loggings
+logging:
+  level:
+    com.example.rag: DEBUG
+    org.springframework.ai: INFO
+    dev.langchain4j: INFO
+
